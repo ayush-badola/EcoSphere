@@ -8,6 +8,7 @@ import EnvironmentalShell from "@/features/environmental/components/environmenta
 
 export default async function EnvironmentalPage() {
   const user = await requireUser();
+  
   const factors = await getEmissionFactors();
   const transactions = await getCarbonTransactions();
   const goals = await getEnvironmentalGoals();
