@@ -1,5 +1,4 @@
 import { NextRequest } from "next/server";
-import { pdf } from "@react-pdf/renderer";
 import React from "react";
 import ExcelJS from "exceljs";
 import Papa from "papaparse";
@@ -7,102 +6,6 @@ import { getCarbonTransactions } from "@/features/environmental/queries";
 import { getEmployeeParticipations } from "@/features/social/queries";
 import { getComplianceIssues } from "@/features/governance/queries";
 
-import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
-
-const styles = StyleSheet.create({
-  page: { padding: 40, fontFamily: "Helvetica", fontSize: 10, color: "#1f2937" },
-  header: { borderBottom: "2 solid #059669", paddingBottom: 10, marginBottom: 20 },
-  title: { fontSize: 20, fontWeight: "bold", color: "#047857" },
-  subtitle: { fontSize: 10, color: "#6b7280", marginTop: 4 },
-  section: { marginBottom: 20 },
-  sectionTitle: { fontSize: 12, fontWeight: "bold", color: "#111827", marginBottom: 8, borderBottom: "1 solid #e5e7eb", paddingBottom: 3 },
-  row: { flexDirection: "row", justifyContent: "space-between", marginBottom: 4 },
-  label: { color: "#4b5563" },
-  value: { fontWeight: "bold" },
-});
-
-interface PdfProps {
-  emissions: any[];
-  social: any[];
-  governance: any[];
-}
-
-const EsgPdfReport = ({ emissions, social, governance }: PdfProps) => {
-  const totalEmissions = emissions.reduce((acc, e) => acc + Number(e.amount || 0), 0);
-  const totalHours = social.filter((p) => p.status === "approved").reduce((acc, p) => acc + Number(p.hoursLogged || 0), 0);
-  const totalIssues = governance.length;
-  const resolvedIssues = governance.filter((i) => i.status === "resolved").length;
-
-  return React.createElement(
-    Document,
-    null,
-    React.createElement(
-      Page,
-      { size: "A4", style: styles.page },
-      React.createElement(
-        View,
-        { style: styles.header },
-        React.createElement(Text, { style: styles.title }, "EcoSphere ESG Platform Audit Statement"),
-        React.createElement(Text, { style: styles.subtitle }, `Generated on: ${new Date().toLocaleDateString()}`)
-      ),
-      React.createElement(
-        View,
-        { style: styles.section },
-        React.createElement(Text, { style: styles.sectionTitle }, "Environmental (E-Index)"),
-        React.createElement(
-          View,
-          { style: styles.row },
-          React.createElement(Text, { style: styles.label }, "Total Carbon Emissions Calculated:"),
-          React.createElement(Text, { style: styles.value }, `${totalEmissions.toFixed(2)} kg CO2e`)
-        ),
-        React.createElement(
-          View,
-          { style: styles.row },
-          React.createElement(Text, { style: styles.label }, "Active Logging Transactions:"),
-          React.createElement(Text, { style: styles.value }, `${emissions.length} entries`)
-        )
-      ),
-      React.createElement(
-        View,
-        { style: styles.section },
-        React.createElement(Text, { style: styles.sectionTitle }, "Social Responsibility (S-Index)"),
-        React.createElement(
-          View,
-          { style: styles.row },
-          React.createElement(Text, { style: styles.label }, "Total Community Volunteering:"),
-          React.createElement(Text, { style: styles.value }, `${totalHours} hours`)
-        ),
-        React.createElement(
-          View,
-          { style: styles.row },
-          React.createElement(Text, { style: styles.label }, "CSR Campaign Submissions:"),
-          React.createElement(Text, { style: styles.value }, `${social.length} logs`)
-        )
-      ),
-      React.createElement(
-        View,
-        { style: styles.section },
-        React.createElement(Text, { style: styles.sectionTitle }, "Corporate Governance (G-Index)"),
-        React.createElement(
-          View,
-          { style: styles.row },
-          React.createElement(Text, { style: styles.label }, "Total Compliance Discrepancies:"),
-          React.createElement(Text, { style: styles.value }, `${totalIssues} items`)
-        ),
-        React.createElement(
-          View,
-          { style: styles.row },
-          React.createElement(Text, { style: styles.label }, "Resolved Risks Rate:"),
-          React.createElement(
-            Text,
-            { style: styles.value },
-            totalIssues > 0 ? `${Math.round((resolvedIssues / totalIssues) * 100)}%` : "100%"
-          )
-        )
-      )
-    )
-  );
-};
 
 export async function GET(
   request: NextRequest,
@@ -217,15 +120,113 @@ export async function GET(
   }
 
   if (format === "pdf") {
-    const doc = React.createElement(EsgPdfReport, { emissions, social, governance });
-    const buffer = await pdf(doc as any).toBuffer();
+    try {
+      // Dynamic import to prevent Webpack from bundling native C++ yoga-layout binaries
+      const { pdf, Document, Page, Text, View, StyleSheet: PdfStyleSheet } = await import("@react-pdf/renderer");
 
-    return new Response(buffer as any, {
-      headers: {
-        "Content-Type": "application/pdf",
-        "Content-Disposition": "inline; filename=ecosphere_esg_statement.pdf",
-      },
-    });
+      const pdfStyles = PdfStyleSheet.create({
+        page: { padding: 40, fontFamily: "Helvetica", fontSize: 10, color: "#1f2937" },
+        header: { borderBottom: "2 solid #059669", paddingBottom: 10, marginBottom: 20 },
+        title: { fontSize: 20, fontWeight: "bold", color: "#047857" },
+        subtitle: { fontSize: 10, color: "#6b7280", marginTop: 4 },
+        section: { marginBottom: 20 },
+        sectionTitle: { fontSize: 12, fontWeight: "bold", color: "#111827", marginBottom: 8, borderBottom: "1 solid #e5e7eb", paddingBottom: 3 },
+        row: { flexDirection: "row" as const, justifyContent: "space-between" as const, marginBottom: 4 },
+        label: { color: "#4b5563" },
+        value: { fontWeight: "bold" },
+      });
+
+      const totalEmissions = emissions.reduce((acc: number, e: any) => acc + Number(e.amount || 0), 0);
+      const totalHours = social.filter((p: any) => p.status === "approved").reduce((acc: number, p: any) => acc + Number(p.hoursLogged || 0), 0);
+      const totalIssues = governance.length;
+      const resolvedIssues = governance.filter((i: any) => i.status === "resolved").length;
+
+      const doc = React.createElement(
+        Document,
+        null,
+        React.createElement(
+          Page,
+          { size: "A4", style: pdfStyles.page },
+          React.createElement(
+            View,
+            { style: pdfStyles.header },
+            React.createElement(Text, { style: pdfStyles.title }, "EcoSphere ESG Platform Audit Statement"),
+            React.createElement(Text, { style: pdfStyles.subtitle }, `Generated on: ${new Date().toLocaleDateString("en-US")}`)
+          ),
+          React.createElement(
+            View,
+            { style: pdfStyles.section },
+            React.createElement(Text, { style: pdfStyles.sectionTitle }, "Environmental (E-Index)"),
+            React.createElement(
+              View, { style: pdfStyles.row },
+              React.createElement(Text, { style: pdfStyles.label }, "Total Carbon Emissions Calculated:"),
+              React.createElement(Text, { style: pdfStyles.value }, `${totalEmissions.toFixed(2)} kg CO2e`)
+            ),
+            React.createElement(
+              View, { style: pdfStyles.row },
+              React.createElement(Text, { style: pdfStyles.label }, "Active Logging Transactions:"),
+              React.createElement(Text, { style: pdfStyles.value }, `${emissions.length} entries`)
+            )
+          ),
+          React.createElement(
+            View,
+            { style: pdfStyles.section },
+            React.createElement(Text, { style: pdfStyles.sectionTitle }, "Social Responsibility (S-Index)"),
+            React.createElement(
+              View, { style: pdfStyles.row },
+              React.createElement(Text, { style: pdfStyles.label }, "Total Community Volunteering:"),
+              React.createElement(Text, { style: pdfStyles.value }, `${totalHours} hours`)
+            ),
+            React.createElement(
+              View, { style: pdfStyles.row },
+              React.createElement(Text, { style: pdfStyles.label }, "CSR Campaign Submissions:"),
+              React.createElement(Text, { style: pdfStyles.value }, `${social.length} logs`)
+            )
+          ),
+          React.createElement(
+            View,
+            { style: pdfStyles.section },
+            React.createElement(Text, { style: pdfStyles.sectionTitle }, "Corporate Governance (G-Index)"),
+            React.createElement(
+              View, { style: pdfStyles.row },
+              React.createElement(Text, { style: pdfStyles.label }, "Total Compliance Discrepancies:"),
+              React.createElement(Text, { style: pdfStyles.value }, `${totalIssues} items`)
+            ),
+            React.createElement(
+              View, { style: pdfStyles.row },
+              React.createElement(Text, { style: pdfStyles.label }, "Resolved Risks Rate:"),
+              React.createElement(
+                Text,
+                { style: pdfStyles.value },
+                totalIssues > 0 ? `${Math.round((resolvedIssues / totalIssues) * 100)}%` : "100%"
+              )
+            )
+          )
+        )
+      );
+
+      const pdfBuffer = await pdf(doc as any).toBuffer();
+
+      return new Response(pdfBuffer as any, {
+        headers: {
+          "Content-Type": "application/pdf",
+          "Content-Disposition": "inline; filename=ecosphere_esg_statement.pdf",
+          "Cache-Control": "no-store",
+        },
+      });
+    } catch (error: any) {
+      console.error("PDF generation failed:", error);
+      return new Response(
+        JSON.stringify({
+          error: "PDF generation failed",
+          message: error?.message || "Unknown error during PDF rendering",
+        }),
+        {
+          status: 500,
+          headers: { "Content-Type": "application/json" },
+        }
+      );
+    }
   }
 
   return new Response("Invalid download format.", { status: 400 });
