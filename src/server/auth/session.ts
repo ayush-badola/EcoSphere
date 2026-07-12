@@ -5,8 +5,8 @@ export async function getCurrentUser() {
   const session = await auth();
   return session?.user ? {
     id: (session.user as any).id as string,
-    name: session.user.name,
-    email: session.user.email,
+    name: session.user.name || null,
+    email: session.user.email || "",
     role: (session.user as any).role as string,
     departmentId: (session.user as any).departmentId as number | null,
   } : null;

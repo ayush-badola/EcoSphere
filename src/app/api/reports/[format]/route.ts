@@ -123,7 +123,7 @@ export async function GET(
         Metric: `${Number(e.amount || 0).toFixed(2)} kg CO2e`,
         Date: new Date(e.date).toLocaleDateString("en-US"),
       })),
-      ...social.map((s) => ({
+      ...social.map((s: any) => ({
         Module: "Social",
         Indicator: "Volunteer Hours",
         Details: (s as any).csrActivityTitle || "CSR Campaign",
@@ -178,7 +178,7 @@ export async function GET(
       { header: "Status", key: "status", width: 15 },
       { header: "Date Logged", key: "date", width: 15 },
     ];
-    social.forEach((s) => {
+    social.forEach((s: any) => {
       socSheet.addRow({
         id: s.id,
         title: (s as any).csrActivityTitle || "CSR Activity",
@@ -218,9 +218,9 @@ export async function GET(
 
   if (format === "pdf") {
     const doc = React.createElement(EsgPdfReport, { emissions, social, governance });
-    const buffer = await pdf(doc).toBuffer();
+    const buffer = await pdf(doc as any).toBuffer();
 
-    return new Response(buffer, {
+    return new Response(buffer as any, {
       headers: {
         "Content-Type": "application/pdf",
         "Content-Disposition": "inline; filename=ecosphere_esg_statement.pdf",

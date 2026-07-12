@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import PageLoader from "@/components/shell/page-loader";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -20,6 +21,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="h-full" suppressHydrationWarning>
       <body className={`${inter.variable} font-sans h-full antialiased text-neutral-900 dark:text-neutral-50 bg-neutral-50 dark:bg-neutral-900`} suppressHydrationWarning>
+        <PageLoader />
         {children}
       </body>
     </html>

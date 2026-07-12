@@ -75,7 +75,7 @@ export default async function DashboardPage() {
   const overallGrade = getEsgGrade(overallScore);
   const gradeBadgeClass = getScoreBg(overallScore);
 
-  const openComplianceCount = issues.filter((i) => i.status === "open").length;
+  const openComplianceCount = issues.filter((i: any) => i.status === "open").length;
 
   // Calculate Level statistics
   const xpTotal = currentUser.xpTotal;

@@ -68,7 +68,7 @@ export default function BadgeGrid({ badges, participations, redemptions }: GridP
               <div className={`w-14 h-14 rounded-full flex items-center justify-center mb-3 shadow-inner ${
                 unlocked ? "bg-emerald-100 dark:bg-emerald-900/30" : "bg-neutral-200/50 dark:bg-neutral-800"
               }`}>
-                {getBadgeIcon(badge.iconUrl, unlocked)}
+                {getBadgeIcon(badge.iconUrl || "", unlocked)}
               </div>
 
               <h4 className="text-xs font-black text-neutral-800 dark:text-neutral-100">{badge.name}</h4>

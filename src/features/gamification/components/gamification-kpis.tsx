@@ -17,7 +17,7 @@ export default function GamificationKPIsPanel({
   const completedEnrolled = participations.filter((p) => p.status === "completed").length;
 
   const totalPointsAwarded = participations.reduce(
-    (acc, p) => (p.status === "completed" ? acc + p.pointsAwarded : acc),
+    (acc, p) => (p.status === "completed" ? acc + (p.pointsAwarded ?? 0) : acc),
     0
   );
 

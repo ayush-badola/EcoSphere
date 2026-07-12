@@ -148,7 +148,7 @@ export default function SocialReport({ activities, participations }: SocialRepor
                 No logs matching selected audit parameters.
               </div>
             ) : (
-              filteredParts.map((part) => (
+              filteredParts.map((part: any) => (
                 <div key={part.id} className="p-3.5 px-4 flex items-center justify-between text-xs hover:bg-neutral-50/50">
                   <div>
                     <span className="font-bold text-neutral-850 dark:text-neutral-200 block">

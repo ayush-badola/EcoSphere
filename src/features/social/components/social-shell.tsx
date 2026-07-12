@@ -123,7 +123,7 @@ export default function SocialShell({
                     setLocalParticipations((prev) =>
                       prev.map((p) =>
                         p.id === partId
-                          ? { ...p, status, remarks, approvedAt: new Date(), approvedById: currentUser.id }
+                          ? { ...p, status, remarks: remarks ?? null, approvedAt: new Date(), approvedById: currentUser.id }
                           : p
                       )
                     );
